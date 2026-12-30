@@ -1,0 +1,11 @@
+{
+  "name": "Mobile AI Video Studio",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [3000, 4096],
+  "portsAttributes": {
+    "3000": { "label": "Mobile Studio UI", "onAutoForward": "notify" },
+    "4096": { "label": "OpenCode Chat", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "bash -c 'set -e; sudo apt-get update && sudo apt-get install -y ffmpeg python3 python3-venv; python3 -m venv .venv && .venv/bin/pip install -q edge-tts faster-whisper; npx -y create-video@latest --yes --three --tailwind --skills studio; (cd studio && npx playwright install chromium && sudo npx playwright install-deps chromium); npx -y skills add remotion-dev/skills -a opencode -y; npx -y skills add remotion-dev/skills --skill 3d -a opencode -y; npx -y skills add doorlessai/explainer-video -a opencode -y; mkdir -p .opencode/skills && git clone --depth 1 https://github.com/ali-abassi/remotion-templates.git .opencode/skills/remotion-templates; curl -fsSL https://opencode.ai/install | bash'",
+  "postStartCommand": "nohup bash -c 'export PATH=\"$HOME/.opencode/bin:$HOME/.local/bin:$PATH\"; mkdir -p out studio/public; pkill -f mobile-panel.mjs || true; pkill -f \"opencode web\" || true; node mobile-panel.mjs > /tmp/panel.log 2>&1 & OPENCODE_SERVER_PASSWORD=\"${OPENCODE_PASSWORD:-studio123}\" opencode web --port 4096 --hostname 0.0.0.0 > /tmp/opencode.log 2>&1 &' >/dev/null 2>&1"
+}
